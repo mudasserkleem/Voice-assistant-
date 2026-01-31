@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nexora7 AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(ellipse at center, #0c0c2e 0%, #040415 50%, #000000 100%);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      overflow: auto;
+      position: relative;
+    }
+
+    /* Cosmic background elements */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 119, 230, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(100, 220, 255, 0.05) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .star {
+      position: absolute;
+      background-color: white;
+      border-radius: 50%;
+    }
+
+    .assistant {
+      text-align: center;
+      background: rgba(16, 18, 54, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 
+        0 0 60px rgba(138, 43, 226, 0.3),
+        0 0 120px rgba(75, 0, 130, 0.2),
+        inset 0 0 20px rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(138, 43, 226, 0.2);
+      position: relative;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .assistant::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.1) 0%, transparent 70%);
+      z-index: -1;
+    }
+
+    .circle {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #8a2be2, #4b0082);
+      animation: cosmicPulse 4s infinite alternate;
+      opacity: 0.8;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 0 30px rgba(138, 43, 226, 0.5),
+        inset 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .circle::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, transparent 30%, rgba(138, 43, 226, 0.2) 70%);
+      z-index: -1;
+      animation: rotate 20s linear infinite;
+    }
+
+    .active {
+      opacity: 1;
+      animation: cosmicPulseActive 2s infinite alternate;
+      background: radial-gradient(circle at 30% 30%, #9370db, #8a2be2);
+    }
+
+    .listening {
+      opacity: 1;
+      background: radial-gradient(circle at 30% 30%, #00bfff, #1e90ff);
+      animation: cosmicPulseListening 1.5s infinite alternate;
+    }
+
+    .speaking {
+      opacity: 1;
+      background: radial-gradient(circle at 30% 30%, #ff1493, #8a2be2);
+      animation: cosmicPulseSpeaking 1.2s infinite alternate;
+    }
+
+    @keyframes cosmicPulse {
+      0% { 
+        box-shadow: 0 0 20px rgba(138, 43, 226, 0.4), 0 0 40px rgba(138, 43, 226, 0.2);
+        transform: scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 40px rgba(138, 43, 226, 0.7), 0 0 80px rgba(138, 43, 226, 0.3);
+        transform: scale(1.05);
+      }
+    }
+
+    @keyframes cosmicPulseActive {
+      0% { 
+        box-shadow: 0 0 25px rgba(147, 112, 219, 0.5), 0 0 50px rgba(138, 43, 226, 0.3);
+        transform: scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 45px rgba(147, 112, 219, 0.8), 0 0 90px rgba(138, 43, 226, 0.4);
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes cosmicPulseListening {
+      0% { 
+        box-shadow: 0 0 25px rgba(0, 191, 255, 0.5), 0 0 50px rgba(30, 144, 255, 0.3);
+        transform: scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 45px rgba(0, 191, 255, 0.8), 0 0 90px rgba(30, 144, 255, 0.4);
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes cosmicPulseSpeaking {
+      0% { 
+        box-shadow: 0 0 25px rgba(255, 20, 147, 0.5), 0 0 50px rgba(138, 43, 226, 0.3);
+        transform: scale(1);
+      }
+      100% { 
+        box-shadow: 0 0 45px rgba(255, 20, 147, 0.8), 0 0 90px rgba(138, 43, 226, 0.4);
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    h2 {
+      margin: 0 0 15px 0;
+      font-size: 28px;
+      background: linear-gradient(90deg, #9370db, #00bfff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(147, 112, 219, 0.3);
+      letter-spacing: 1px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #8a2be2, #4b0082);
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin: 10px 0;
+      min-width: 160px;
+      color: white;
+      letter-spacing: 0.5px;
+      box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(138, 43, 226, 0.5);
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 10px rgba(138, 43, 226, 0.5);
+    }
+
+    button:disabled {
+      background: linear-gradient(135deg, #444, #222);
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.5;
+      box-shadow: none;
+    }
+
+    button:disabled:hover::before {
+      left: -100%;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.9;
+      min-height: 24px;
+      padding: 8px 12px;
+      background: rgba(16, 18, 54, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(138, 43, 226, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #log {
+      margin-top: 15px;
+      font-size: 13px;
+      opacity: 0.8;
+      min-height: 24px;
+      max-height: 80px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      background: rgba(16, 18, 54, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(138, 43, 226, 0.2);
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .commands-list {
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.8;
+      text-align: left;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 15px;
+      background: rgba(16, 18, 54, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(138, 43, 226, 0.2);
+    }
+
+    .commands-list h4 {
+      margin: 0 0 10px 0;
+      text-align: center;
+      font-size: 14px;
+      color: #9370db;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .commands-list ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .commands-list li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+      padding-left: 5px;
+    }
+
+    .browser-info {
+      margin-top: 15px;
+      padding: 8px 12px;
+      background: rgba(16, 18, 54, 0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(138, 43, 226, 0.2);
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .browser-name {
+      font-weight: bold;
+      color: #00bfff;
+    }
+
+    .voice-input-display {
+      background: rgba(16, 18, 54, 0.5);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      min-height: 40px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .voice-input-text {
+      color: #00ffaa;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(0, 255, 170, 0.5);
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .status-offline {
+      background-color: #ff5555;
+      box-shadow: 0 0 8px #ff5555;
+    }
+
+    .status-active {
+      background-color: #00ffaa;
+      box-shadow: 0 0 8px #00ffaa;
+      animation: statusPulse 1.5s infinite;
+    }
+
+    .status-listening {
+      background-color: #00bfff;
+      box-shadow: 0 0 8px #00bfff;
+      animation: statusPulseFast 0.8s infinite;
+    }
+
+    .status-speaking {
+      background-color: #ff1493;
+      box-shadow: 0 0 8px #ff1493;
+      animation: statusPulse 1s infinite;
+    }
+
+    @keyframes statusPulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+
+    @keyframes statusPulseFast {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    .activation-message {
+      background: rgba(0, 255, 0, 0.1);
+      border: 1px solid rgba(0, 255, 0, 0.3);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+      font-size: 14px;
+      text-align: center;
+      color: #00ffaa;
+      font-weight: 600;
+      animation: fadeInOut 2s ease-in-out;
+      text-shadow: 0 0 10px rgba(0, 255, 170, 0.3);
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-10px); }
+      20% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .control-buttons button {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 15px;
+      font-size: 14px;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(16, 18, 54, 0.3);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(to bottom, #8a2be2, #4b0082);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(to bottom, #9370db, #8a2be2);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      .assistant {
+        padding: 20px;
+        border-radius: 20px;
+      }
+      
+      .circle {
+        width: 90px;
+        height: 90px;
+      }
+      
+      h2 {
+        font-size: 24px;
+      }
+      
+      button {
+        padding: 12px 20px;
+        font-size: 15px;
+        min-width: 140px;
+      }
+      
+      .control-buttons {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .control-buttons button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Starfield background -->
+  <div class="stars" id="stars"></div>
+
+  <div class="assistant">
+    <div id="circle" class="circle"></div>
+    <h2>Nexora7 Assistant</h2>
+    
+    <!-- Status with indicator -->
+    <div id="status">
+      <span id="statusIndicator" class="status-indicator status-offline"></span>
+      <span id="statusText">Click Activate to begin</span>
+    </div>
+    
+    <!-- Activation Message -->
+    <div id="activationMessage" class="activation-message" style="display: none;"></div>
+    
+    <!-- Browser Information Display -->
+    <div id="browserInfo" class="browser-info">
+      <span id="browserName">Detecting browser...</span>
+    </div>
+    
+    <!-- Voice Input Display -->
+    <div id="voiceInputDisplay" class="voice-input-display" style="display: none;">
+      <span id="voiceInputText" class="voice-input-text">Ready...</span>
+    </div>
+    
+    <button id="activateBtn" onclick="toggleAssistant()">Activate Assistant</button>
+    
+    <!-- Control Buttons -->
+    <div class="control-buttons">
+      <button id="wakeBtn" onclick="wakeAssistantManual()" disabled>Wake Up</button>
+      <button id="sleepBtn" onclick="sleepAssistant()" disabled>Sleep</button>
+    </div>
+    
+    <div id="log"></div>
+    
+    <div class="commands-list">
+      <h4>Voice Commands</h4>
+      <ul>
+        <li>"Hey You" - Wake assistant</li>
+        <li>"Sleep" or "Stop listening" - Put assistant to sleep</li>
+        <li>"Open [website]" - Open websites</li>
+        <li>"Play [song/artist]" - Play music on YouTube</li>
+        <li>"Search for [query]" - Search the web</li>
+        <li>"Time" - Current time</li>
+        <li>"Date" - Today's date</li>
+        <li>"News" - Latest headlines</li>
+        <li>"Weather" - Weather information</li>
+        <li>"Joke" - Tell a joke</li>
+        <li>"Set reminder [message]" - Set a reminder</li>
+        <li>"Calculate [expression]" - Calculate math</li>
+        <li>"Notes" - Manage notes</li>
+        <li>"Help" - List all commands</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Create starfield background
+    function createStarfield() {
+      const starsContainer = document.getElementById('stars');
+      const starCount = window.innerWidth < 768 ? 60 : 100;
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        
+        // Random size
+        const size = Math.random() * 3 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        // Random opacity
+        star.style.opacity = Math.random() * 0.7 + 0.3;
+        
+        // Random animation
+        const duration = Math.random() * 10 + 5;
+        const delay = Math.random() * 5;
+        star.style.animation = `twinkle ${duration}s infinite ${delay}s`;
+        
+        starsContainer.appendChild(star);
+      }
+      
+      // Add CSS for twinkle animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    // Detect browser and version
+    function detectBrowser() {
+      const userAgent = navigator.userAgent;
+      let browserName = "Unknown Browser";
+      
+      if (userAgent.includes("Chrome") && !userAgent.includes("Edg")) {
+        browserName = "Google Chrome";
+      } else if (userAgent.includes("Edg")) {
+        browserName = "Microsoft Edge";
+      } else if (userAgent.includes("Firefox")) {
+        browserName = "Mozilla Firefox";
+      } else if (userAgent.includes("Safari") && !userAgent.includes("Chrome")) {
+        browserName = "Safari";
+      }
+      
+      return browserName;
+    }
+
+    // DOM Elements
+    const status = document.getElementById("statusText");
+    const statusIndicator = document.getElementById("statusIndicator");
+    const log = document.getElementById("log");
+    const circle = document.getElementById("circle");
+    const activateBtn = document.getElementById("activateBtn");
+    const wakeBtn = document.getElementById("wakeBtn");
+    const sleepBtn = document.getElementById("sleepBtn");
+    const browserNameElement = document.getElementById("browserName");
+    const voiceInputDisplay = document.getElementById("voiceInputDisplay");
+    const voiceInputText = document.getElementById("voiceInputText");
+    const activationMessage = document.getElementById("activationMessage");
+
+    // Assistant state
+    let isActive = false;
+    let isAwake = false;
+    let isSpeaking = false;
+    let recognition;
+    let isProcessing = false;
+    let notes = [];
+    let reminders = [];
+    let currentBrowser = detectBrowser();
+    let speechQueue = [];
+    let isSpeakingQueue = false;
+
+    // Display browser info
+    browserNameElement.textContent = `Browser: ${currentBrowser}`;
+
+    // Update status with visual indicator
+    function updateStatus(text, state = "offline") {
+      status.textContent = text;
+      
+      // Clear all status classes
+      statusIndicator.classList.remove("status-offline", "status-active", "status-listening", "status-speaking");
+      circle.classList.remove("active", "listening", "speaking");
+      
+      // Add appropriate classes
+      switch(state) {
+        case "offline":
+          statusIndicator.classList.add("status-offline");
+          break;
+        case "active":
+          statusIndicator.classList.add("status-active");
+          circle.classList.add("active");
+          break;
+        case "listening":
+          statusIndicator.classList.add("status-listening");
+          circle.classList.add("listening");
+          break;
+        case "speaking":
+          statusIndicator.classList.add("status-speaking");
+          circle.classList.add("speaking");
+          break;
+      }
+    }
+
+    // Show activation message
+    function showActivationMessage(message) {
+      activationMessage.textContent = message;
+      activationMessage.style.display = "block";
+      
+      // Hide after 2 seconds
+      setTimeout(() => {
+        activationMessage.style.display = "none";
+      }, 2000);
+    }
+
+    // Add to log
+    function addToLog(message) {
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      log.innerText = `[${timestamp}] ${message}`;
+    }
+
+    // Initialize speech recognition if available
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      
+      if (!SpeechRecognition) {
+        updateStatus("Speech Recognition not supported", "offline");
+        activateBtn.disabled = true;
+        return false;
+      }
+      
+      recognition = new SpeechRecognition();
+      recognition.continuous = false; // Changed to false to prevent overlapping
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      
+      // Setup event handlers
+      recognition.onstart = onRecognitionStart;
+      recognition.onresult = onRecognitionResult;
+      recognition.onerror = onRecognitionError;
+      recognition.onend = onRecognitionEnd;
+      
+      return true;
+    }
+
+    // Recognition event handlers
+    function onRecognitionStart() {
+      console.log("Speech recognition started");
+      voiceInputDisplay.style.display = "block";
+      voiceInputText.textContent = "Listening...";
+      updateStatus("Listening...", "listening");
+      addToLog("Started listening");
+    }
+
+    function onRecognitionResult(event) {
+      let interimTranscript = '';
+      let finalTranscript = '';
+      
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+      
+      // Display interim results
+      if (interimTranscript) {
+        voiceInputText.textContent = interimTranscript;
+      }
+      
+      // Process final result
+      if (finalTranscript && !isProcessing) {
+        isProcessing = true;
+        const transcript = finalTranscript.toLowerCase().trim();
+        
+        // Update display with final text
+        voiceInputText.textContent = transcript;
+        voiceInputText.style.color = "#00ffaa";
+        
+        // Log what was heard
+        addToLog(`Heard: "${transcript}"`);
+        
+        // Wake word detection - "Hey You" with variations
+        const wakeWords = ["hey you", "heyyou", "hey, you", "hi you"];
+        const isWakeWord = wakeWords.some(word => transcript.includes(word));
+        
+        if (!isAwake && isWakeWord) {
+          wakeAssistant();
+          isProcessing = false;
+          return;
+        }
+        
+        // Ignore commands if asleep (unless it's a wake word)
+        if (!isAwake) {
+          isProcessing = false;
+          return;
+        }
+        
+        // Process command
+        handleCommand(transcript);
+        isProcessing = false;
+      }
+    }
+
+    function onRecognitionError(event) {
+      console.error("Recognition error:", event.error);
+      voiceInputText.textContent = `Error: ${event.error}`;
+      voiceInputText.style.color = "#ff5555";
+      
+      if (event.error === 'no-speech') {
+        addToLog("No speech detected");
+      } else if (event.error === 'audio-capture') {
+        updateStatus("No microphone found", "offline");
+        deactivateAssistant();
+      } else if (event.error === 'not-allowed') {
+        updateStatus("Microphone access denied", "offline");
+        deactivateAssistant();
+      } else {
+        addToLog(`Error: ${event.error}`);
+      }
+      
+      // Don't restart automatically - let user control it
+    }
+
+    function onRecognitionEnd() {
+      console.log("Speech recognition ended");
+      voiceInputText.textContent = "Ready...";
+      voiceInputText.style.color = "#00ffff";
+      
+      // Only restart if active, awake, and not speaking
+      if (isActive && isAwake && !isSpeaking) {
+        setTimeout(() => {
+          if (isActive && isAwake && !isSpeaking) {
+            try {
+              recognition.start();
+            } catch (e) {
+              console.error("Failed to restart recognition:", e);
+            }
+          }
+        }, 500);
+      }
+    }
+
+    // Assistant control functions
+    function toggleAssistant() {
+      if (!isActive) {
+        activateAssistant();
+      } else {
+        deactivateAssistant();
+      }
+    }
+
+    function activateAssistant() {
+      if (!initSpeechRecognition()) return;
+      
+      isActive = true;
+      isAwake = true; // Start awake by default
+      activateBtn.innerText = "Deactivate Assistant";
+      activateBtn.style.background = "linear-gradient(135deg, #ff5555, #cc0000)";
+      wakeBtn.disabled = false;
+      sleepBtn.disabled = false;
+      voiceInputDisplay.style.display = "block";
+      
+      // Show activation message
+      showActivationMessage("Assistant activating...");
+      
+      // Browser-specific welcome message
+      let browserMessage = "";
+      if (currentBrowser.includes("Chrome")) {
+        browserMessage = "Using Google Chrome's speech recognition.";
+      } else if (currentBrowser.includes("Edge")) {
+        browserMessage = "Using Microsoft Edge's speech recognition.";
+      } else {
+        browserMessage = "Using browser's speech recognition.";
+      }
+      
+      // SPEAK TO USER - TELL THEM WE'RE ACTIVE
+      const welcomeMessages = [
+        "Hello! I am now active and ready to assist you.",
+        "Nexora 7 is online and ready to help.",
+        "Activation complete. I'm here to assist you.",
+        "I am now active and listening for your commands.",
+        "System activated. I'm ready to help you with tasks."
+      ];
+      
+      const randomWelcome = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      const fullMessage = `${randomWelcome} ${browserMessage} You can speak commands now.`;
+      
+      // Start recognition first
+      try {
+        recognition.start();
+      } catch (e) {
+        console.error("Failed to start recognition:", e);
+        addToLog("Failed to start recognition");
+      }
+      
+      // Then speak
+      speak(fullMessage, () => {
+        updateStatus("Ready for commands", "active");
+        showActivationMessage("Assistant is now active!");
+        addToLog("Assistant activated");
+      });
+    }
+
+    function deactivateAssistant() {
+      // Stop speaking first
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+      }
+      
+      // Clear speech queue
+      speechQueue = [];
+      isSpeakingQueue = false;
+      
+      // Stop recognition
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {
+          console.error("Error stopping recognition:", e);
+        }
+      }
+      
+      isActive = false;
+      isAwake = false;
+      activateBtn.innerText = "Activate Assistant";
+      activateBtn.style.background = "linear-gradient(135deg, #8a2be2, #4b0082)";
+      wakeBtn.disabled = true;
+      sleepBtn.disabled = true;
+      updateStatus("Click Activate to begin", "offline");
+      voiceInputDisplay.style.display = "none";
+      
+      // Show deactivation message
+      showActivationMessage("Assistant deactivating...");
+      
+      // SPEAK TO USER - TELL THEM WE'RE GOING OFFLINE
+      const goodbyeMessages = [
+        "Nexora 7 going offline. Goodbye!",
+        "Deactivating now. See you next time!",
+        "Shutting down. Have a great day!",
+        "Going offline. Feel free to activate me again anytime.",
+        "Assistant deactivated. Goodbye for now!"
+      ];
+      
+      const randomGoodbye = goodbyeMessages[Math.floor(Math.random() * goodbyeMessages.length)];
+      
+      // Use speak function without waiting for callback
+      speak(randomGoodbye);
+      addToLog("Assistant deactivated");
+    }
+
+    function wakeAssistantManual() {
+      if (!isActive) {
+        showActivationMessage("Please activate assistant first");
+        return;
+      }
+      wakeAssistant();
+    }
+
+    function wakeAssistant() {
+      isAwake = true;
+      wakeBtn.disabled = true;
+      sleepBtn.disabled = false;
+      
+      // SPEAK TO USER - CONFIRM WE'RE AWAKE
+      const wakeMessages = [
+        "Yes, I'm listening. How can I help you?",
+        "I'm awake and ready for your commands.",
+        "Hello! I'm here. What would you like me to do?",
+        "I'm listening. Go ahead with your command.",
+        "Awake and ready. How may I assist you?"
+      ];
+      
+      const randomWake = wakeMessages[Math.floor(Math.random() * wakeMessages.length)];
+      
+      speak(randomWake, () => {
+        updateStatus("Ready for commands", "active");
+        voiceInputText.textContent = "Ready for commands";
+        addToLog("Assistant awakened");
+        
+        // Start recognition if not already running
+        if (isActive && !isSpeaking) {
+          setTimeout(() => {
+            try {
+              recognition.start();
+            } catch (e) {
+              console.error("Failed to start recognition after wake:", e);
+            }
+          }, 300);
+        }
+      });
+    }
+
+    function sleepAssistant() {
+      if (!isActive) return;
+      
+      isAwake = false;
+      wakeBtn.disabled = false;
+      sleepBtn.disabled = true;
+      
+      // Stop recognition
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {
+          console.error("Error stopping recognition:", e);
+        }
+      }
+      
+      // SPEAK TO USER - TELL THEM WE'RE SLEEPING
+      const sleepMessages = [
+        "Going to sleep. Click Wake Up or say Hey You when you need me.",
+        "I'll rest now. Wake me up anytime.",
+        "Entering sleep mode. Just say Hey You to wake me.",
+        "Sleeping now. Call me when you need assistance.",
+        "Going to sleep. Wake me up when you need help!"
+      ];
+      
+      const randomSleep = sleepMessages[Math.floor(Math.random() * sleepMessages.length)];
+      
+      speak(randomSleep, () => {
+        updateStatus("Sleeping - Say 'Hey You' or click Wake Up", "active");
+        voiceInputText.textContent = "Sleeping...";
+        addToLog("Assistant sleeping");
+      });
+    }
+
+    // Enhanced Text-to-speech function with queue system
+    function speak(text, onEndCallback = null) {
+      if (!window.speechSynthesis) {
+        console.error("Speech synthesis not supported");
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      
+      // Add to queue
+      speechQueue.push({ text, onEndCallback });
+      
+      // If not currently speaking, start speaking
+      if (!isSpeakingQueue) {
+        processSpeechQueue();
+      }
+    }
+
+    function processSpeechQueue() {
+      if (speechQueue.length === 0) {
+        isSpeakingQueue = false;
+        isSpeaking = false;
+        
+        // Restart recognition if awake and not speaking
+        if (isActive && isAwake && recognition) {
+          setTimeout(() => {
+            if (isActive && isAwake && !isSpeaking) {
+              try {
+                recognition.start();
+              } catch (e) {
+                console.error("Failed to restart recognition after speech:", e);
+              }
+            }
+          }, 300);
+        }
+        return;
+      }
+      
+      isSpeakingQueue = true;
+      isSpeaking = true;
+      
+      // Stop recognition while speaking
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {
+          // Ignore errors
+        }
+      }
+      
+      const { text, onEndCallback } = speechQueue.shift();
+      
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      speech.rate = 1;
+      speech.volume = 1;
+      speech.pitch = 1;
+      
+      speech.onstart = () => {
+        console.log("Started speaking:", text);
+        updateStatus("Speaking...", "speaking");
+        addToLog(`Speaking: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`);
+      };
+      
+      speech.onend = () => {
+        console.log("Finished speaking");
+        isSpeaking = false;
+        
+        if (onEndCallback) {
+          onEndCallback();
+        }
+        
+        // Process next in queue
+        setTimeout(() => {
+          processSpeechQueue();
+        }, 100);
+      };
+      
+      speech.onerror = (event) => {
+        console.error("Speech synthesis error:", event);
+        isSpeaking = false;
+        
+        if (onEndCallback) {
+          onEndCallback();
+        }
+        
+        // Process next in queue
+        setTimeout(() => {
+          processSpeechQueue();
+        }, 100);
+      };
+      
+      window.speechSynthesis.speak(speech);
+    }
+
+    // Command handler
+    function handleCommand(command) {
+      // Show processing feedback
+      updateStatus("Processing command...", "active");
+      
+      // Go to sleep
+      if (command.includes("sleep") || command.includes("go to sleep") || command.includes("stop listening")) {
+        sleepAssistant();
+        return;
+      }
+      
+      // Wake up
+      if (command.includes("wake up") || command.includes("wake you")) {
+        wakeAssistant();
+        return;
+      }
+      
+      // Check if assistant is active
+      if (command.includes("are you active") || command.includes("are you there") || command.includes("status")) {
+        speak("Yes, I am active and ready to help you. I'm currently awake and listening for your commands.");
+        addToLog("Status check");
+        return;
+      }
+      
+      // Open websites
+      if (command.startsWith("open ")) {
+        const site = command.replace("open", "").trim();
+        handleOpenWebsite(site);
+      }
+      
+      // Play music
+      else if (command.startsWith("play")) {
+        const song = command.replace("play", "").trim();
+        handlePlayMusic(song);
+      }
+      
+      // Search
+      else if (command.startsWith("search") || command.startsWith("search for")) {
+        const query = command.replace("search", "").replace("for", "").trim();
+        handleSearch(query);
+      }
+      
+      // Time
+      else if (command.includes("time") || command.includes("what time is it")) {
+        handleTime();
+      }
+      
+      // Date
+      else if (command.includes("date") || command.includes("today's date")) {
+        handleDate();
+      }
+      
+      // Weather
+      else if (command.includes("weather")) {
+        handleWeather();
+      }
+      
+      // News
+      else if (command.includes("news") || command.includes("headlines")) {
+        handleNews();
+      }
+      
+      // Joke
+      else if (command.includes("joke") || command.includes("tell me a joke")) {
+        handleJoke();
+      }
+      
+      // Set reminder
+      else if (command.startsWith("set reminder") || command.startsWith("remind me")) {
+        const reminderText = command.replace("set reminder", "").replace("remind me", "").trim();
+        handleSetReminder(reminderText);
+      }
+      
+      // Calculate
+      else if (command.startsWith("calculate") || command.startsWith("what is")) {
+        const mathExp = command.replace("calculate", "").replace("what is", "").trim();
+        handleCalculate(mathExp);
+      }
+      
+      // Notes
+      else if (command.includes("note") || command.includes("notes")) {
+        handleNotes(command);
+      }
+      
+      // Help
+      else if (command.includes("help") || command.includes("what can you do")) {
+        handleHelp();
+      }
+      
+      // Thank you
+      else if (command.includes("thank you") || command.includes("thanks")) {
+        speak("You're welcome! Is there anything else I can help with?");
+        addToLog("User said thanks");
+      }
+      
+      // Greeting
+      else if (command.includes("hello") || command.includes("hi")) {
+        speak("Hello! How can I help you today?");
+        addToLog("Greeting received");
+      }
+      
+      // Default response
+      else {
+        speak("I'm not sure how to help with that. Try saying 'help' to see what I can do.");
+        addToLog(`Unrecognized command: ${command}`);
+      }
+    }
+
+    // Individual command handlers
+    function handleOpenWebsite(site) {
+      const siteMap = {
+        "youtube": "https://www.youtube.com",
+        "google": "https://www.google.com",
+        "facebook": "https://www.facebook.com",
+        "twitter": "https://www.twitter.com",
+        "instagram": "https://www.instagram.com",
+        "netflix": "https://www.netflix.com",
+        "amazon": "https://www.amazon.com",
+        "gmail": "https://mail.google.com",
+        "github": "https://www.github.com",
+        "reddit": "https://www.reddit.com",
+        "wikipedia": "https://www.wikipedia.org"
+      };
+      
+      const siteKey = Object.keys(siteMap).find(key => site.includes(key));
+      
+      if (siteKey) {
+        speak(`Opening ${siteKey}`);
+        setTimeout(() => {
+          window.open(siteMap[siteKey], "_blank");
+        }, 500);
+        addToLog(`Opening ${siteKey}`);
+      } else {
+        speak(`Opening ${site}`);
+        setTimeout(() => {
+          window.open(`https://www.${site.replace(/\s+/g, '')}.com`, "_blank");
+        }, 500);
+        addToLog(`Opening website: ${site}`);
+      }
+    }
+
+    function handlePlayMusic(song) {
+      if (song) {
+        speak(`Playing ${song}`);
+        setTimeout(() => {
+          window.open(
+            `https://www.youtube.com/results?search_query=${encodeURIComponent(song + " music")}`,
+            "_blank"
+          );
+        }, 500);
+        addToLog(`Playing: ${song}`);
+      } else {
+        speak("What song or artist would you like me to play?");
+      }
+    }
+
+    function handleSearch(query) {
+      if (query) {
+        speak(`Searching for ${query}`);
+        setTimeout(() => {
+          window.open(
+            `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+            "_blank"
+          );
+        }, 500);
+        addToLog(`Searching: ${query}`);
+      } else {
+        speak("What would you like me to search for?");
+      }
+    }
+
+    function handleTime() {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      speak(`The time is ${time}`);
+      addToLog(`Current time: ${time}`);
+    }
+
+    function handleDate() {
+      const date = new Date().toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+      speak(`Today is ${date}`);
+      addToLog(`Current date: ${date}`);
+    }
+
+    function handleWeather() {
+      speak("I can show you the weather. Opening weather forecast.");
+      setTimeout(() => {
+        window.open("https://www.weather.com", "_blank");
+      }, 500);
+      addToLog("Opening weather");
+    }
+
+    function handleNews() {
+      speak("Here are the latest headlines");
+      setTimeout(() => {
+        window.open("https://www.bbc.com/news", "_blank");
+      }, 500);
+      addToLog("Opening news");
+    }
+
+    function handleJoke() {
+      const jokes = [
+        "Why don't scientists trust atoms? Because they make up everything.",
+        "Why did the scarecrow win an award? Because he was outstanding in his field.",
+        "What do you call fake spaghetti? An impasta.",
+        "Why don't eggs tell jokes? They'd crack each other up.",
+        "How does a penguin build its house? Igloos it together.",
+        "What do you call a bear with no teeth? A gummy bear!",
+        "Why did the math book look so sad? Because it had too many problems.",
+        "What do you get when you cross a snowman and a vampire? Frostbite!",
+        "Why did the computer go to the doctor? It had a virus!",
+        "What's orange and sounds like a parrot? A carrot!"
+      ];
+      const joke = jokes[Math.floor(Math.random() * jokes.length)];
+      speak(joke);
+      addToLog("Told a joke");
+    }
+
+    function handleSetReminder(reminderText) {
+      if (reminderText) {
+        const reminder = {
+          text: reminderText,
+          time: new Date(),
+          id: Date.now()
+        };
+        reminders.push(reminder);
+        speak(`Reminder set: ${reminderText}`);
+        addToLog(`Reminder set: ${reminderText}`);
+      } else {
+        speak("What would you like me to remind you about?");
+      }
+    }
+
+    function handleCalculate(mathExp) {
+      try {
+        // Clean the expression - remove common words
+        const cleanExp = mathExp
+          .replace(/plus/g, '+')
+          .replace(/minus/g, '-')
+          .replace(/times/g, '*')
+          .replace(/multiplied by/g, '*')
+          .replace(/divided by/g, '/')
+          .replace(/to the power of/g, '**')
+          .replace(/squared/g, '**2')
+          .replace(/cubed/g, '**3')
+          .replace(/ /g, '');
+        
+        // Use Function constructor for safe evaluation
+        const result = Function('"use strict"; return (' + cleanExp + ')')();
+        
+        if (isNaN(result)) {
+          throw new Error("Invalid calculation");
+        }
+        
+        speak(`${mathExp} is ${result}`);
+        addToLog(`Calculated: ${mathExp} = ${result}`);
+      } catch (error) {
+        speak("I couldn't calculate that. Please try a simpler expression.");
+        addToLog(`Calculation failed: ${mathExp}`);
+      }
+    }
+
+    function handleNotes(command) {
+      if (command.includes("add note") || command.includes("take a note")) {
+        const noteText = command.replace("add note", "").replace("take a note", "").trim();
+        if (noteText) {
+          notes.push({
+            text: noteText,
+            date: new Date().toLocaleString()
+          });
+          speak(`Note added: ${noteText}`);
+          addToLog(`Note added: ${noteText}`);
+        } else {
+          speak("What would you like me to note down?");
+        }
+      } else if (command.includes("show notes") || command.includes("list notes")) {
+        if (notes.length === 0) {
+          speak("You don't have any notes yet.");
+        } else {
+          speak(`You have ${notes.length} notes. Here are your recent notes.`);
+          notes.slice(-3).forEach((note, index) => {
+            console.log(`${index + 1}. ${note.text} (${note.date})`);
+          });
+        }
+        addToLog("Notes listed");
+      } else if (command.includes("clear notes")) {
+        notes = [];
+        speak("All notes have been cleared.");
+        addToLog("Notes cleared");
+      } else {
+        speak("You can say 'add note' followed by your note, or 'show notes' to see your existing notes.");
+      }
+    }
+
+    function handleHelp() {
+      const helpText = "I can help you with many things: Open websites like YouTube or Google, play music on YouTube, search the web, tell time and date, show weather and news, tell jokes, set reminders, calculate math expressions, and manage notes. Try saying 'open YouTube', 'play music', 'what time is it', or 'tell me a joke'.";
+      speak(helpText);
+      addToLog("Help requested");
+    }
+
+    // Initialize on page load
+    window.addEventListener('load', () => {
+      // Create starfield background
+      createStarfield();
+      
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      
+      if (!SpeechRecognition) {
+        updateStatus("Speech Recognition not supported. Please use Chrome or Edge.", "offline");
+        activateBtn.disabled = true;
+        browserNameElement.textContent = `${currentBrowser} - Speech Recognition Not Supported`;
+      } else {
+        updateStatus("Click 'Activate Assistant' to begin", "offline");
+        browserNameElement.textContent = `Browser: ${currentBrowser} - Ready`;
+      }
+      
+      // Initialize speech synthesis voices
+      if (window.speechSynthesis) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+
+</body>
+</html>
